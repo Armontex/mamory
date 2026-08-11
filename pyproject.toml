@@ -7,7 +7,13 @@ authors = [
     { name = "Armontex", email = "windle1337@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "dishka>=1.10.1",
+    "pydantic>=2.13.4",
+    "pydantic-settings>=2.15.0",
+    "sqlalchemy>=2.0.52",
+    "typer>=0.27.1",
+]
 
 [project.scripts]
 mamory = "mamory:main"
@@ -15,3 +21,65 @@ mamory = "mamory:main"
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+lint = [
+  "bandit>=1.9.4,<2",
+  "commitizen>=4.17.0,<5",
+  "pre-commit>=4.6.1,<5",
+  "pyright>=1.1.411,<2",
+  "pytest>=9.1.1,<10",
+  "ruff==0.16.1",
+]
+test = [
+  "pytest>=9.1.1,<10",
+  "pytest-asyncio>=1.4.0,<2",
+  "pytest-randomly>=4.1.0,<5",
+]
+
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+include = ["src"]
+exclude = ["**/__pycache__", ".venv", "build", "dist", "node_modules", "**/.*"]
+venvPath = "."
+venv = ".venv"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+exclude = [".venv", "build", "dist", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF003"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.ruff.lint.isort]
+known-first-party = ["mamory"]
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests"]
+skips = []
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "0.1.0"
+tag_format = "v$version"
+
+[tool.pytest.ini_options]
+addopts = [
+  "-ra",
+  "--import-mode=importlib",
+  "--strict-markers",
+  "--strict-config",
+]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["slow: slow tests", "integration: integration tests"]
