@@ -1,11 +1,11 @@
 from dishka import AsyncContainer, Provider, make_async_container
 
-from mamory.ioc.providers.postgres import PostgresProvider
+from mamory.ioc.providers.database import DatabaseProvider
 from mamory.ioc.providers.settings import SettingsProvider
 
 _APP_PROVIDERS: tuple[Provider, ...] = (
     SettingsProvider(),
-    PostgresProvider(),
+    DatabaseProvider(),
 )
 
 

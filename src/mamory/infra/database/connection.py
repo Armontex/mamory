@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -7,14 +10,24 @@ from sqlalchemy.ext.asyncio import (
 
 
 def create_engine(
-    url: str,
     *,
+    path: Path,
     echo: bool = False,
 ) -> AsyncEngine:
+    db_path = path.expanduser().resolve()
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+
+    url = URL.create(
+        drivername="sqlite+aiosqlite",
+        database=str(db_path),
+    )
     return create_async_engine(
         url,
         echo=echo,
-        pool_pre_ping=True,
+        connect_args={
+            "autocommit": False,
+            "timeout": 5.0,
+        },
     )
 
 

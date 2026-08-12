@@ -9,8 +9,8 @@ from pydantic_settings import (
     TomlConfigSettingsSource,
 )
 
+from mamory.config.database import DatabaseSettings
 from mamory.config.logging import LoggingSettings
-from mamory.config.postgres import PostgresSettings
 
 
 class Settings(BaseSettings):
@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     service_name: Literal["book-weaver"] = "book-weaver"
     version: str = Field(default="0.1.0", pattern=r"^\d+\.\d+\.\d+$")
 
-    postgres: PostgresSettings = Field(default_factory=PostgresSettings)
+    db: DatabaseSettings = Field(default_factory=DatabaseSettings)
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
 
 
