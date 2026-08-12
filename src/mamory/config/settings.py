@@ -9,9 +9,8 @@ from pydantic_settings import (
     TomlConfigSettingsSource,
 )
 
+from mamory.config.logging import LoggingSettings
 from mamory.config.postgres import PostgresSettings
-
-# from book_weaver.config.observability.logging import LoggingSettings
 
 
 class Settings(BaseSettings):
@@ -44,7 +43,7 @@ class Settings(BaseSettings):
     version: str = Field(default="0.1.0", pattern=r"^\d+\.\d+\.\d+$")
 
     postgres: PostgresSettings = Field(default_factory=PostgresSettings)
-    # logging: LoggingSettings = Field(default_factory=LoggingSettings)
+    logging: LoggingSettings = Field(default_factory=LoggingSettings)
 
 
 @lru_cache(maxsize=1)
