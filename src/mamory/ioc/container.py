@@ -1,5 +1,6 @@
-from dishka import AsyncContainer, Provider, make_async_container
+from dishka import AsyncContainer, Container, Provider, make_async_container, make_container
 
+from mamory.config.settings import Settings
 from mamory.ioc.providers.database import DatabaseProvider
 from mamory.ioc.providers.settings import SettingsProvider
 
@@ -9,5 +10,27 @@ _APP_PROVIDERS: tuple[Provider, ...] = (
 )
 
 
-def make_app_container(*overrides: Provider) -> AsyncContainer:
-    return make_async_container(*_APP_PROVIDERS, *overrides)
+def make_app_container(
+    settings: Settings,
+    *overrides: Provider,
+) -> AsyncContainer:
+    return make_async_container(
+        *_APP_PROVIDERS,
+        *overrides,
+        context={
+            Settings: settings,
+        },
+    )
+
+
+def make_sync_app_container(
+    settings: Settings,
+    *overrides: Provider,
+) -> Container:
+    return make_container(
+        *_APP_PROVIDERS,
+        *overrides,
+        context={
+            Settings: settings,
+        },
+    )

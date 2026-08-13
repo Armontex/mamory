@@ -1,11 +1,9 @@
-from dishka import Provider, Scope, provide  # pyright: ignore[reportUnknownVariableType]
+from dishka import Provider, Scope, from_context
 
-from mamory.config.settings import Settings, get_settings
+from mamory.config.settings import Settings
 
 
 class SettingsProvider(Provider):
     scope = Scope.APP
 
-    @provide
-    def settings(self) -> Settings:
-        return get_settings()
+    settings = from_context(provides=Settings)

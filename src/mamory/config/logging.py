@@ -24,4 +24,4 @@ class LogFormat(StrEnum):
 
 class LoggingSettings(SettingsModel):
     log_level: LogLevel = Field(default=LogLevel.INFO, validation_alias="LOG_LEVEL")
-    log_format: LogFormat = Field(default=LogFormat.JSON, validation_alias="LOG_FORMAT")
+    log_format: LogFormat = Field(default=LogFormat.CONSOLE, validation_alias="LOG_FORMAT")
