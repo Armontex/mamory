@@ -1,0 +1,64 @@
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from uuid import UUID
+
+from mamory.modules.knowledge.domain.enums import HookEventName, Source
+from mamory.modules.knowledge.domain.exceptions import InvariantViolation
+from mamory.modules.knowledge.domain.types import Clock
+from mamory.modules.knowledge.domain.value_objects.payloads import (
+    HookPayload,
+    StopPayload,
+    UserPromptSubmitPayload,
+)
+
+_HOOK_EVENT_NAME_PAYLOAD: dict[HookEventName, type[HookPayload]] = {
+    HookEventName.USER_PROMPT_SUBMIT: UserPromptSubmitPayload,
+    HookEventName.STOP: StopPayload,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class HookEvent:
+    source: Source
+    session_id: UUID
+    prompt_id: UUID
+    transcript_path: Path
+    cwd: Path
+    hook_event_name: HookEventName
+    payload: HookPayload
+    ingested_at: datetime
+
+    def __post_init__(self) -> None:
+        self._check_hook_event_name_payload()
+
+    @classmethod
+    def create(
+        cls,
+        *,
+        source: Source,
+        session_id: UUID,
+        prompt_id: UUID,
+        transcript_path: Path,
+        cwd: Path,
+        hook_event_name: HookEventName,
+        payload: HookPayload,
+        clock: Clock,
+    ) -> HookEvent:
+        return HookEvent(
+            source=source,
+            session_id=session_id,
+            prompt_id=prompt_id,
+            transcript_path=transcript_path,
+            cwd=cwd,
+            hook_event_name=hook_event_name,
+            payload=payload,
+            ingested_at=clock(),
+        )
+
+    def _check_hook_event_name_payload(self) -> None:
+        expected_type = _HOOK_EVENT_NAME_PAYLOAD[self.hook_event_name]
+        if not isinstance(self.payload, expected_type):
+            raise InvariantViolation(
+                f"Неправильный тип Payload. Ожидался {expected_type}, получили {type(self.payload)}"
+            )

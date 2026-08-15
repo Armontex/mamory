@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
-from mamory.modules.knowledge.domain.enums import ObservationKind, ObservationSource
+from mamory.modules.knowledge.domain.enums import ObservationKind, Source
 from mamory.modules.knowledge.domain.types import Clock, IDGen
 from mamory.modules.knowledge.domain.value_objects.primitives import NonEmptyString
 
@@ -15,9 +15,8 @@ class Observation:
     content: NonEmptyString
     context: NonEmptyString | None
     cwd: Path
-    source: ObservationSource
+    source: Source
     source_session_id: NonEmptyString
-    source_event_id: NonEmptyString
     observed_at: datetime
 
     @classmethod
@@ -28,9 +27,8 @@ class Observation:
         content: str,
         context: str,
         cwd: Path,
-        source: ObservationSource,
+        source: Source,
         source_session_id: str,
-        source_event_id: str,
         id_gen: IDGen,
         clock: Clock,
     ) -> Observation:
@@ -42,6 +40,5 @@ class Observation:
             cwd=cwd,
             source=source,
             source_session_id=NonEmptyString(source_session_id),
-            source_event_id=NonEmptyString(source_event_id),
             observed_at=clock(),
         )
