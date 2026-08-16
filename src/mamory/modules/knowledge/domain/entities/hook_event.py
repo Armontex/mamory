@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from uuid import UUID
@@ -28,9 +28,13 @@ class HookEvent:
     hook_event_name: HookEventName
     payload: HookPayload
     ingested_at: datetime
+    processed_at: datetime | None
 
     def __post_init__(self) -> None:
         self._check_hook_event_name_payload()
+
+        if self.processed_at and (self.processed_at < self.ingested_at):
+            raise InvariantViolation("processed_at cannot be earlier than ingested_at")
 
     @classmethod
     def create(
@@ -54,11 +58,18 @@ class HookEvent:
             hook_event_name=hook_event_name,
             payload=payload,
             ingested_at=clock(),
+            processed_at=None,
+        )
+
+    def mark_processed(self, *, processed_at: datetime) -> HookEvent:
+        return replace(
+            self,
+            processed_at=processed_at,
         )
 
     def _check_hook_event_name_payload(self) -> None:
         expected_type = _HOOK_EVENT_NAME_PAYLOAD[self.hook_event_name]
         if not isinstance(self.payload, expected_type):
             raise InvariantViolation(
-                f"Неправильный тип Payload. Ожидался {expected_type}, получили {type(self.payload)}"
+                f"Invalid type Payload. Expected {expected_type}, received {type(self.payload)}"
             )

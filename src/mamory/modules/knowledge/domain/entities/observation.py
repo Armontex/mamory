@@ -4,7 +4,6 @@ from pathlib import Path
 from uuid import UUID
 
 from mamory.modules.knowledge.domain.enums import ObservationKind, Source
-from mamory.modules.knowledge.domain.types import Clock, IDGen
 from mamory.modules.knowledge.domain.value_objects.primitives import NonEmptyString
 
 
@@ -19,26 +18,4 @@ class Observation:
     source_session_id: NonEmptyString
     observed_at: datetime
 
-    @classmethod
-    def create(
-        cls,
-        *,
-        kind: ObservationKind,
-        content: str,
-        context: str,
-        cwd: Path,
-        source: Source,
-        source_session_id: str,
-        id_gen: IDGen,
-        clock: Clock,
-    ) -> Observation:
-        return Observation(
-            id=id_gen(),
-            kind=kind,
-            content=NonEmptyString(content),
-            context=NonEmptyString(context),
-            cwd=cwd,
-            source=source,
-            source_session_id=NonEmptyString(source_session_id),
-            observed_at=clock(),
-        )
+    # Методы создания: из 2х хуков: UserPromptSubmit + Stop к примеру
