@@ -39,7 +39,7 @@ class Settings(BaseSettings):
             file_secret_settings,
         )
 
-    service_name: Literal["book-weaver"] = "book-weaver"
+    service_name: Literal["mamory"] = "mamory"
     version: str = Field(default="0.1.0", pattern=r"^\d+\.\d+\.\d+$")
 
     db: DatabaseSettings = Field(default_factory=DatabaseSettings)
