@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
-from mamory.modules.knowledge.domain.enums import HookEventName, Source
+from mamory.modules.knowledge.domain.enums import HookEventName, HookSource
 from mamory.modules.knowledge.domain.exceptions import InvariantViolation
 from mamory.modules.knowledge.domain.types import Clock
 from mamory.modules.knowledge.domain.value_objects.payloads import (
@@ -20,7 +20,7 @@ _HOOK_EVENT_NAME_PAYLOAD: dict[HookEventName, type[HookPayload]] = {
 
 @dataclass(frozen=True, slots=True)
 class HookEvent:
-    source: Source
+    source: HookSource
     session_id: UUID
     prompt_id: UUID
     transcript_path: Path
@@ -40,7 +40,7 @@ class HookEvent:
     def create(
         cls,
         *,
-        source: Source,
+        source: HookSource,
         session_id: UUID,
         prompt_id: UUID,
         transcript_path: Path,

@@ -9,13 +9,13 @@ from mamory.infra.database.models.base import Base
 from mamory.infra.database.types.enums import HookEventNameSE, SourceSE
 from mamory.infra.database.types.path import PathType
 from mamory.infra.database.types.payloads import HookPayloadData
-from mamory.modules.knowledge.domain.enums import HookEventName, Source
+from mamory.modules.knowledge.domain.enums import HookEventName, HookSource
 
 
 class HookEventModel(Base):
     __tablename__ = "hook_events"
 
-    source: Mapped[Source] = mapped_column(SourceSE, nullable=False)
+    source: Mapped[HookSource] = mapped_column(SourceSE, nullable=False)
     session_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
     prompt_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
     transcript_path: Mapped[Path] = mapped_column(PathType(), nullable=False)

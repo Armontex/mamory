@@ -3,7 +3,7 @@ from pathlib import Path
 from pydantic import Field
 
 from mamory.config._base import SettingsModel
-from mamory.shared.data_dir import data_dir_path
+from mamory.utils.data_dir import data_dir_path
 
 
 class DatabaseSettings(SettingsModel):

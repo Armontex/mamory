@@ -10,6 +10,6 @@ class ObservationKind(StrEnum):
     USER_PROMPT = "user_prompt"
 
 
-class Source(StrEnum):
+class HookSource(StrEnum):
     CLAUDE = "claude"
     CODEX = "codex"

@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
-from mamory.modules.knowledge.domain.enums import ObservationKind, Source
+from mamory.modules.knowledge.domain.enums import HookSource, ObservationKind
 from mamory.modules.knowledge.domain.value_objects.primitives import NonEmptyString
 
 
@@ -14,7 +14,7 @@ class Observation:
     content: NonEmptyString
     context: NonEmptyString | None
     cwd: Path
-    source: Source
+    source: HookSource
     source_session_id: NonEmptyString
     observed_at: datetime
 

@@ -4,11 +4,11 @@ from typing import Required, TypedDict
 from uuid import UUID
 
 from mamory.infra.database.types.payloads import HookPayloadData
-from mamory.modules.knowledge.domain.enums import HookEventName, Source
+from mamory.modules.knowledge.domain.enums import HookEventName, HookSource
 
 
 class HookEventModelValues(TypedDict):
-    source: Required[Source]
+    source: Required[HookSource]
     session_id: Required[UUID]
     prompt_id: Required[UUID]
     transcript_path: Required[Path]

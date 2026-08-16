@@ -4,6 +4,8 @@ from typing import Self
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mamory.infra.database.repositories.hook_event import HookEventRepository
+
 
 class UoWNotStartedError(RuntimeError): ...
 
@@ -51,3 +53,9 @@ class UnitOfWork:
 
         await self._session.commit()
         self._is_committed = True
+
+    @property
+    def hook_event_repo(self) -> HookEventRepository:
+        if self._session is None:
+            raise UoWNotStartedError()
+        return HookEventRepository(self._session)
