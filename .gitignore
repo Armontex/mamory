@@ -222,3 +222,4 @@ __marimo__/
 # mamory
 .pre-commit-config.yaml
 .data/
+.worktrees/
