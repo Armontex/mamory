@@ -1,40 +1,31 @@
 # MAMORY
 
-Основа всего и вся - CLI.
+[Русская версия](docs/readmes/README.ru.md)
 
-Есть идея что можно создавать workspaces - пока отложено. Ибо мы не индексируем код. Надо понимать в какой директории работает сам агент и какой ближайший к нему воркспейс.
+MAMORY is a local memory layer for AI coding agents. It captures useful signals from agent
+conversations and lifecycle events so they can become durable, relevant knowledge instead of
+being lost between sessions.
 
-Проблема:
-MEMORY/CLAUDE/AGENTS/SKILLS - агентов (базовая) - полная хуйня. Он постоянно забывает как мы делали, как надо делать, когда и что использовать. Поэтому нужна система, которая будет помнить ЗА него (аналог agentmemory). Но она должна не только помнить, но ещё и УЧИТЬСЯ. Т.е. какие-то данные / старые паттерны могут устаревать. И желательно, чтобы человек был максимально далёк от данного приложения. Оно запущенно - значит всё заебись. И агент у тебя перестал быть инвалидом, которому ты несколько раз за сессию говоришь не делать что-то. А ещё агенты не очень охотно сами используют скиллы.
+## Why
 
-Есть идея - давать им релевантную ОЧЕНЬ краткую инфу - а полную они могут получить через MCP к примеру или через SKILL
+Static instruction files are useful, but they do not learn from corrections, decisions, or
+changing project context. Agents repeatedly forget preferences, repeat failed approaches, and
+consume context on information that is no longer relevant.
 
-Как это работает?
+MAMORY is designed to keep this knowledge outside the agent and return only a small, relevant
+context when it is needed.
 
-Через хуки
+## How it works
 
-Мы собираем наблюдения (Observations), а именно:
+Agent hooks send lifecycle events to a local service. MAMORY stores the original events as
+evidence for a pipeline built around observations, knowledge, and contextual recall.
 
-- То, что пишет пользователь (Полезно, именно отсюда мы берём самую большую часть правил)
-- Результат tool_calls (Полезно, потому что можно сократить кол-во поисковых запросов, но, возможно, не в MVP и надо вообще проверить насколько это полезно)
-- Ответ (Пока непонятно, но возможно ответ - и реакция на данный ответ - может что-то сказать, но тут надо выкидывать "ok, norm, gud" и прочие сообщения ибо это не реакция, а брать только те, где она ЯРКАЯ и может нам помочь (полезная, а не ТЫ УТЫРОК НИХУЯ НЕ ПОНИМАЮ ПИДОРАС и т.д.))
-- Перед compact - пока не понятно, но PostCompact - нет, возможно типа дожидаться компакта и из компакта чёт вычленять.
-- Перед окончание сессии (только для клода получается) - тоже что-то доп делаем (константируем чё вообще было, но как - вопрос пока), но можно и без него жить
+The current implementation focuses on:
 
-Мы внедряем контекст, тоже через хуки:
-- На основе контекстного окна и UserPromptSubmit к примеру
-- В начале сессии можно пройтись по README.md, CLAUDE.md, AGENTS.md, docs/plans or specs и поискать инфу и выдать relevant для этого. (под вопросом)
-- Мы говорим какие скиллы лучше юзать к примеру в той или иной ситуации (надо подумать как, ибо не всегда скиллы - гуд будут)
+- Claude Code and Codex hook ingestion;
+- user prompts, agent responses, and compaction lifecycle events;
+- local persistence with SQLite;
+- a small CLI-managed local API.
 
-
-Планируется ВОЗМОЖНО (MCP) для агента, если пользователь говорит: ЗАПИШИ В СВОЮ ТУПУЮ БОШКУ, ЕБАНАТ
-CLI - 100000000000000%
-Хуки
-И это должно быть всё эффективно в плане расхода токенов.
-
-
-Стек:
-
-Хранилища:
-1) SQLite - бд
-2) FalkorDBLite FIRST + возможно в будущем переход на FalkorDB - вектора и связи
+MAMORY is experimental and under active development. Knowledge extraction, lifecycle management,
+retrieval, and context injection are the next layers of the system.
