@@ -3,7 +3,7 @@ from pathlib import Path
 from uuid import UUID
 
 from mamory.modules.knowledge.domain.enums import HookEventName, HookSource
-from mamory.modules.knowledge.domain.value_objects.payloads import HookPayload
+from mamory.modules.knowledge.domain.value_objects.hook_payloads import HookPayload
 
 
 @dataclass(slots=True, frozen=True)

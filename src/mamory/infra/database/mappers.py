@@ -1,7 +1,7 @@
 from mamory.infra.database.exceptions import PersistenceMappingError
 from mamory.infra.database.types.payloads import HookPayloadData
 from mamory.modules.knowledge.domain.enums import HookEventName
-from mamory.modules.knowledge.domain.value_objects.payloads import (
+from mamory.modules.knowledge.domain.value_objects.hook_payloads import (
     HookPayload,
     StopPayload,
     UserPromptSubmitPayload,

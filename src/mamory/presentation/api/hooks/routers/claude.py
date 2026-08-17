@@ -8,7 +8,7 @@ from mamory.modules.knowledge.application.use_cases.hook_event.save_hook_event i
     SaveHookEventUseCase,
 )
 from mamory.modules.knowledge.domain.enums import HookEventName, HookSource
-from mamory.modules.knowledge.domain.value_objects.payloads import (
+from mamory.modules.knowledge.domain.value_objects.hook_payloads import (
     StopPayload,
     UserPromptSubmitPayload,
 )
