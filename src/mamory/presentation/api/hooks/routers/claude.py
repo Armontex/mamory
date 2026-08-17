@@ -16,10 +16,10 @@ from mamory.modules.knowledge.domain.value_objects.hook_payloads import (
 )
 from mamory.modules.knowledge.domain.value_objects.primitives import NonEmptyString
 from mamory.presentation.api.hooks.requests.claude import (
-    PostCompactRequest,
-    PreCompactRequest,
-    StopRequest,
-    UserPromptSubmitRequest,
+    ClaudePostCompactRequest,
+    ClaudePreCompactRequest,
+    ClaudeStopRequest,
+    ClaudeUserPromptSubmitRequest,
 )
 
 router = APIRouter(
@@ -35,7 +35,7 @@ router = APIRouter(
     response_class=Response,
 )
 async def user_prompt_submit(
-    body: UserPromptSubmitRequest,
+    body: ClaudeUserPromptSubmitRequest,
     use_case: FromDishka[SaveHookEventUseCase],
 ) -> Response:
     command = SaveHookEventCommand(
@@ -58,7 +58,7 @@ async def user_prompt_submit(
     response_class=Response,
 )
 async def stop(
-    body: StopRequest,
+    body: ClaudeStopRequest,
     use_case: FromDishka[SaveHookEventUseCase],
 ) -> Response:
     command = SaveHookEventCommand(
@@ -83,7 +83,7 @@ async def stop(
     response_class=Response,
 )
 async def pre_compact(
-    body: PreCompactRequest,
+    body: ClaudePreCompactRequest,
     use_case: FromDishka[SaveHookEventUseCase],
 ) -> Response:
     command = SaveHookEventCommand(
@@ -112,7 +112,7 @@ async def pre_compact(
     response_class=Response,
 )
 async def post_compact(
-    body: PostCompactRequest,
+    body: ClaudePostCompactRequest,
     use_case: FromDishka[SaveHookEventUseCase],
 ) -> Response:
     command = SaveHookEventCommand(

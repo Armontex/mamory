@@ -6,26 +6,25 @@ from pydantic import Field, field_validator
 from mamory.presentation.api.base import BaseRequest
 
 
-class _Envelope(BaseRequest):
+class _ClaudeEnvelope(BaseRequest):
     session_id: UUID
-    prompt_id: UUID
     transcript_path: Path
     cwd: Path
 
 
-class _PromptEnvelope(_Envelope):
+class _ClaudePromptEnvelope(_ClaudeEnvelope):
     prompt_id: UUID
 
 
-class UserPromptSubmitRequest(_PromptEnvelope):
+class ClaudeUserPromptSubmitRequest(_ClaudePromptEnvelope):
     prompt: str = Field(min_length=1)
 
 
-class StopRequest(_PromptEnvelope):
+class ClaudeStopRequest(_ClaudePromptEnvelope):
     last_assistant_message: str = Field(min_length=1)
 
 
-class PreCompactRequest(_Envelope):
+class ClaudePreCompactRequest(_ClaudeEnvelope):
     custom_instructions: str | None = Field(default=None, min_length=1)
 
     @field_validator("custom_instructions", mode="after")
@@ -36,5 +35,5 @@ class PreCompactRequest(_Envelope):
         return value
 
 
-class PostCompactRequest(_Envelope):
+class ClaudePostCompactRequest(_ClaudeEnvelope):
     compact_summary: str = Field(min_length=1)
