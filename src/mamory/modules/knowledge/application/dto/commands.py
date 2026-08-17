@@ -10,7 +10,7 @@ from mamory.modules.knowledge.domain.value_objects.hook_payloads import HookPayl
 class SaveHookEventCommand:
     source: HookSource
     session_id: UUID
-    prompt_id: UUID
+    prompt_id: UUID | None
     transcript_path: Path
     cwd: Path
     hook_event_name: HookEventName

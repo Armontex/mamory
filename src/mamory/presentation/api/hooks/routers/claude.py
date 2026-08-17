@@ -9,11 +9,18 @@ from mamory.modules.knowledge.application.use_cases.hook_event.save_hook_event i
 )
 from mamory.modules.knowledge.domain.enums import HookEventName, HookSource
 from mamory.modules.knowledge.domain.value_objects.hook_payloads import (
+    PostCompactPayload,
+    PreCompactPayload,
     StopPayload,
     UserPromptSubmitPayload,
 )
 from mamory.modules.knowledge.domain.value_objects.primitives import NonEmptyString
-from mamory.presentation.api.hooks.requests.claude import StopRequest, UserPromptSubmitRequest
+from mamory.presentation.api.hooks.requests.claude import (
+    PostCompactRequest,
+    PreCompactRequest,
+    StopRequest,
+    UserPromptSubmitRequest,
+)
 
 router = APIRouter(
     prefix="/claude",
@@ -41,10 +48,15 @@ async def user_prompt_submit(
         payload=UserPromptSubmitPayload(prompt=NonEmptyString(body.prompt)),
     )
     await use_case.execute(command)
-    return Response(status_code=HTTPStatus.NO_CONTENT)
+    return Response(status_code=HTTPStatus.NO_CONTENT)  # TODO: Возвращать релевантные воспоминания
 
 
-@router.post(path="/stop", status_code=HTTPStatus.NO_CONTENT, response_class=Response)
+@router.post(
+    path="/stop",
+    response_model=None,
+    status_code=HTTPStatus.NO_CONTENT,
+    response_class=Response,
+)
 async def stop(
     body: StopRequest,
     use_case: FromDishka[SaveHookEventUseCase],
@@ -61,4 +73,57 @@ async def stop(
         ),
     )
     await use_case.execute(command)
+    return Response(status_code=HTTPStatus.NO_CONTENT)
+
+
+@router.post(
+    path="/pre-compact",
+    response_model=None,
+    status_code=HTTPStatus.NO_CONTENT,
+    response_class=Response,
+)
+async def pre_compact(
+    body: PreCompactRequest,
+    use_case: FromDishka[SaveHookEventUseCase],
+) -> Response:
+    command = SaveHookEventCommand(
+        source=HookSource.CLAUDE,
+        session_id=body.session_id,
+        prompt_id=None,
+        transcript_path=body.transcript_path,
+        cwd=body.cwd,
+        hook_event_name=HookEventName.PRE_COMPACT,
+        payload=PreCompactPayload(
+            custom_instruction=NonEmptyString(body.custom_instructions)
+            if body.custom_instructions is not None
+            else None,
+        ),
+    )
+    await use_case.execute(command)
+    # TODO: Возвращать релевантные воспоминания для compact (типа на чём сакцентировать внимание,
+    # ВОЗМОЖНО !!! Решение не принято, ибо может испортить)
+    return Response(status_code=HTTPStatus.NO_CONTENT)
+
+
+@router.post(
+    path="/post-compact",
+    response_model=None,
+    status_code=HTTPStatus.NO_CONTENT,
+    response_class=Response,
+)
+async def post_compact(
+    body: PostCompactRequest,
+    use_case: FromDishka[SaveHookEventUseCase],
+) -> Response:
+    command = SaveHookEventCommand(
+        source=HookSource.CLAUDE,
+        session_id=body.session_id,
+        prompt_id=None,
+        transcript_path=body.transcript_path,
+        cwd=body.cwd,
+        hook_event_name=HookEventName.POST_COMPACT,
+        payload=PostCompactPayload(compact_summary=NonEmptyString(body.compact_summary)),
+    )
+    await use_case.execute(command)
+    # TODO: Возвращать релевантные воспоминания (focus, session) возможно
     return Response(status_code=HTTPStatus.NO_CONTENT)

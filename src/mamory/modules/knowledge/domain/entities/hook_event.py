@@ -1,28 +1,44 @@
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
+from types import MappingProxyType
 from uuid import UUID
 
 from mamory.modules.knowledge.domain.enums import HookEventName, HookSource
 from mamory.modules.knowledge.domain.exceptions import InvariantViolation
-from mamory.modules.knowledge.domain.types import Clock
+from mamory.modules.knowledge.domain.types import Clock, IDGen
 from mamory.modules.knowledge.domain.value_objects.hook_payloads import (
     HookPayload,
+    PostCompactPayload,
+    PreCompactPayload,
     StopPayload,
     UserPromptSubmitPayload,
 )
 
-_HOOK_EVENT_NAME_PAYLOAD: dict[HookEventName, type[HookPayload]] = {
-    HookEventName.USER_PROMPT_SUBMIT: UserPromptSubmitPayload,
-    HookEventName.STOP: StopPayload,
-}
+_HOOK_EVENT_NAME_PAYLOAD: Mapping[HookEventName, type[HookPayload]] = MappingProxyType(
+    {
+        HookEventName.USER_PROMPT_SUBMIT: UserPromptSubmitPayload,
+        HookEventName.STOP: StopPayload,
+        HookEventName.PRE_COMPACT: PreCompactPayload,
+        HookEventName.POST_COMPACT: PostCompactPayload,
+    }
+)
+
+_PROMPT_SCOPED_HOOK_EVENT_NAMES = frozenset(
+    {
+        HookEventName.USER_PROMPT_SUBMIT,
+        HookEventName.STOP,
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
 class HookEvent:
+    id: UUID
     source: HookSource
     session_id: UUID
-    prompt_id: UUID
+    prompt_id: UUID | None
     transcript_path: Path
     cwd: Path
     hook_event_name: HookEventName
@@ -32,6 +48,7 @@ class HookEvent:
 
     def __post_init__(self) -> None:
         self._check_hook_event_name_payload()
+        self._check_prompt_id()
 
         if self.processed_at and (self.processed_at < self.ingested_at):
             raise InvariantViolation("processed_at cannot be earlier than ingested_at")
@@ -42,14 +59,16 @@ class HookEvent:
         *,
         source: HookSource,
         session_id: UUID,
-        prompt_id: UUID,
+        prompt_id: UUID | None,
         transcript_path: Path,
         cwd: Path,
         hook_event_name: HookEventName,
         payload: HookPayload,
+        id_gen: IDGen,
         clock: Clock,
     ) -> HookEvent:
         return HookEvent(
+            id=id_gen(),
             source=source,
             session_id=session_id,
             prompt_id=prompt_id,
@@ -80,6 +99,10 @@ class HookEvent:
             raise InvariantViolation(
                 f"Invalid type Payload. Expected {expected_type}, received {type(self.payload)}"
             )
+
+    def _check_prompt_id(self) -> None:
+        if self.hook_event_name in _PROMPT_SCOPED_HOOK_EVENT_NAMES and self.prompt_id is None:
+            raise InvariantViolation(f"{self.hook_event_name} requires prompt_id")
 
     def __repr__(self) -> str:
         return (

@@ -3,7 +3,7 @@ from structlog import get_logger
 from mamory.modules.knowledge.application.dto.commands import SaveHookEventCommand
 from mamory.modules.knowledge.application.ports.unit_of_work import UoWFactory
 from mamory.modules.knowledge.domain.entities.hook_event import HookEvent
-from mamory.modules.knowledge.domain.types import Clock
+from mamory.modules.knowledge.domain.types import Clock, IDGen
 
 logger = get_logger(__name__)
 
@@ -14,9 +14,11 @@ class SaveHookEventUseCase:
         *,
         uow_factory: UoWFactory,
         clock: Clock,
+        id_gen: IDGen,
     ) -> None:
         self._uow_factory = uow_factory
         self._clock = clock
+        self._id_gen = id_gen
 
     async def execute(self, command: SaveHookEventCommand) -> None:
         hook_event = HookEvent.create(
@@ -27,6 +29,7 @@ class SaveHookEventUseCase:
             cwd=command.cwd,
             hook_event_name=command.hook_event_name,
             payload=command.payload,
+            id_gen=self._id_gen,
             clock=self._clock,
         )
 

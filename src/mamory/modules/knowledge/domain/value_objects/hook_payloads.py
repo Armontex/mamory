@@ -13,4 +13,14 @@ class StopPayload:
     last_assistant_message: NonEmptyString
 
 
-HookPayload = UserPromptSubmitPayload | StopPayload
+@dataclass(slots=True, frozen=True)
+class PreCompactPayload:
+    custom_instruction: NonEmptyString | None
+
+
+@dataclass(slots=True, frozen=True)
+class PostCompactPayload:
+    compact_summary: NonEmptyString
+
+
+HookPayload = UserPromptSubmitPayload | StopPayload | PreCompactPayload | PostCompactPayload

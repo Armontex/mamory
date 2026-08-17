@@ -1,6 +1,6 @@
 from datetime import datetime
 from pathlib import Path
-from typing import Required, TypedDict
+from typing import TypedDict
 from uuid import UUID
 
 from mamory.infra.database.types.payloads import HookPayloadData
@@ -8,12 +8,13 @@ from mamory.modules.knowledge.domain.enums import HookEventName, HookSource
 
 
 class HookEventModelValues(TypedDict):
-    source: Required[HookSource]
-    session_id: Required[UUID]
-    prompt_id: Required[UUID]
-    transcript_path: Required[Path]
-    cwd: Required[Path]
-    hook_event_name: Required[HookEventName]
-    payload: Required[HookPayloadData]
-    ingested_at: Required[datetime]
-    processed_at: Required[datetime | None]
+    id: UUID
+    source: HookSource
+    session_id: UUID
+    prompt_id: UUID | None
+    transcript_path: Path
+    cwd: Path
+    hook_event_name: HookEventName
+    payload: HookPayloadData
+    ingested_at: datetime
+    processed_at: datetime | None

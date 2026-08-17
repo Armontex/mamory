@@ -14,14 +14,8 @@ class HookEventRepository(BaseRepository):
         stmt = (
             insert(HookEventModel)
             .values(**model_values)
-            .on_conflict_do_nothing(
-                index_elements=[
-                    HookEventModel.source,
-                    HookEventModel.prompt_id,
-                    HookEventModel.hook_event_name,
-                ]
-            )
-            .returning(HookEventModel.prompt_id)
+            .on_conflict_do_nothing()
+            .returning(HookEventModel.id)
         )
 
         result = await self._session.execute(stmt)
@@ -30,6 +24,7 @@ class HookEventRepository(BaseRepository):
     @classmethod
     def _map_entity_to_values(cls, entity: HookEvent) -> HookEventModelValues:
         return {
+            "id": entity.id,
             "source": entity.source,
             "session_id": entity.session_id,
             "prompt_id": entity.prompt_id,

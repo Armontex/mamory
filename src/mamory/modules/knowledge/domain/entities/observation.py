@@ -55,6 +55,9 @@ class Observation:
 
         user_prompt_payload = cast(UserPromptSubmitPayload, user_prompt_event.payload)
         answer_event_payload = cast(StopPayload, answer_event.payload)
+        prompt_id = user_prompt_event.prompt_id
+        if prompt_id is None:
+            raise InvalidHookEventGroup("UserPromptSubmit must have prompt_id")
 
         return Observation(
             id=id_gen(),
@@ -62,7 +65,7 @@ class Observation:
             cwd=user_prompt_event.cwd,
             source=user_prompt_event.source,
             session_id=user_prompt_event.session_id,
-            prompt_id=user_prompt_event.prompt_id,
+            prompt_id=prompt_id,
             payload=ConversationTurnPayload(
                 user_prompt=user_prompt_payload.prompt,
                 assistant_response=answer_event_payload.last_assistant_message,

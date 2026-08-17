@@ -4,6 +4,8 @@ from enum import StrEnum
 class HookEventName(StrEnum):
     USER_PROMPT_SUBMIT = "UserPromptSubmit"
     STOP = "Stop"
+    PRE_COMPACT = "PreCompact"
+    POST_COMPACT = "PostCompact"
 
 
 class ObservationKind(StrEnum):

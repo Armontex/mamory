@@ -9,4 +9,14 @@ class StopPayloadData(TypedDict):
     last_assistant_message: str
 
 
-HookPayloadData = UserPromptSubmitPayloadData | StopPayloadData
+class PreCompactPayloadData(TypedDict):
+    custom_instruction: str | None
+
+
+class PostCompactPayloadData(TypedDict):
+    compact_summary: str
+
+
+HookPayloadData = (
+    UserPromptSubmitPayloadData | StopPayloadData | PreCompactPayloadData | PostCompactPayloadData
+)
