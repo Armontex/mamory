@@ -44,6 +44,7 @@ class SaveHookEventUseCase:
                 source=hook_event.source,
                 session_id=hook_event.session_id,
                 prompt_id=hook_event.prompt_id,
+                hook_event_name=hook_event.hook_event_name.value,
             )
         else:
             logger.warning(
@@ -51,4 +52,5 @@ class SaveHookEventUseCase:
                 source=hook_event.source,
                 session_id=hook_event.session_id,
                 prompt_id=hook_event.prompt_id,
+                hook_event_name=hook_event.hook_event_name.value,
             )
